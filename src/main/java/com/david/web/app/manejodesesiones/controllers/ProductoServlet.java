@@ -16,6 +16,7 @@ import java.io.PrintWriter;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.servlet.http.HttpSession;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -32,6 +33,14 @@ public class ProductoServlet extends HttpServlet {
         LoginService auth = new LoginServiceImpl();
         Optional<String> usernameOptional = auth.getUsername(req);
         final boolean isLoggedIn = usernameOptional.isPresent();
+        HttpSession session = req.getSession();
+        // 2. Buscamos el mensaje
+        String mensajeFlash = (String) session.getAttribute("mensajeConfirmacion");
+
+        // 3. Si existe, lo borramos de la sesión para que solo se muestre una vez
+        if (mensajeFlash != null) {
+            session.removeAttribute("mensajeConfirmacion");
+        }
 
 
         String servletPath = req.getServletPath();
@@ -81,9 +90,16 @@ public class ProductoServlet extends HttpServlet {
                 out.println("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"); // Responsive
                 out.println("<title>Lista de Productos</title>");
                 out.println("<link href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css\" rel=\"stylesheet\" integrity=\"sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH\" crossorigin=\"anonymous\">");
+                out.println("<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css\">");
                 out.println("</head>");
                 out.println("<body>");
                 out.println("<div class=\"container mt-4\">");
+                if (mensajeFlash != null) {
+                    out.println("<div class='alert alert-success alert-dismissible fade show' role='alert'>");
+                    out.println(mensajeFlash);
+                    out.println("<button type='button' class='btn-close' data-bs-dismiss='alert' aria-label='Close'></button>");
+                    out.println("</div>");
+                }
                 out.println("<h1>Lista de Productos</h1>");
 
                 //  LÓGICA  ENLACES
@@ -91,6 +107,8 @@ public class ProductoServlet extends HttpServlet {
                     // Si está logueado, mostramos bienvenida, link de excel y logout
                     out.println("<div class='alert alert-success'>Bienvenido, <b>" + usernameOptional.get() + "</b>!</div>");
                     out.println("<a href=\"" + req.getContextPath() + "/producto.xls" + "\" class='btn btn-success mb-2'>Exportar a Excel</a>");
+                    out.println("<a href=\"" + req.getContextPath() + "/carro.jsp" + "\" class='btn btn-info ms-2'>Ver Carro</a>");
+                    out.println("<a href=\"" + req.getContextPath() + "/factura-pdf" + "\" class='btn btn-danger ms-2'>Descargar Factura</a>");
                 } else {
                     // Si no está logueado, mostramos link para loguearse
                     out.println("<a href='" + req.getContextPath() + "/login.html' class='btn btn-primary mb-2'>Iniciar Sesión</a>");
@@ -102,6 +120,7 @@ public class ProductoServlet extends HttpServlet {
                 out.println("<th>NOMBRE</th>");
                 out.println("<th>CATEGORIA</th>");
                 out.println("<th>PRECIO</th>");
+                out.println("<th>AGREGAR</th>");
                 out.println("</tr>");
                 out.println("</thead>");
 
@@ -121,6 +140,10 @@ public class ProductoServlet extends HttpServlet {
                     // La lambda (p -> ...) puede acceder a la variable 'isLoggedIn'
                     if (isLoggedIn) {
                         out.println("<td>"+p.getPrecio()+"</td>");
+                        out.println("<td><a href=\""
+                                + req.getContextPath()
+                                + "/agregar-carro?id=" + p.getIdProducto()
+                                + "\" class='btn btn-primary btn-sm'><i class=\"bi bi-cart-plus\"></i></a></td>");
                     } else {
                         out.println("<td></td>");
                     }
