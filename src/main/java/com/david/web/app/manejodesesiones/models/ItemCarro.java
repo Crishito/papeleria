@@ -28,9 +28,9 @@ public class ItemCarro {
         this.producto = producto;
     }
 
-    // --- CORRECCIÓN IMPORTANTE ---
-    // Cambiado de getPrecio() a getPrecioVenta() para coincidir con tu modelo Producto
-    public double getSubtotal() { // En la factura a veces lo llamamos getImporte, decide un solo nombre
+
+
+    public double getSubtotal() {
         return cantidad * producto.getPrecioVenta();
     }
 
@@ -40,11 +40,11 @@ public class ItemCarro {
         if (o == null || getClass() != o.getClass()) return false;
         ItemCarro itemCarro = (ItemCarro) o;
         // Comparamos por el ID único del producto
-        // Nota: Asegúrate que producto.getIdProducto() devuelva un Integer o int
+
         return Objects.equals(this.producto.getIdProducto(), itemCarro.producto.getIdProducto());
     }
 
-    // --- AGREGADO NECESARIO ---
+
     @Override
     public int hashCode() {
         return Objects.hash(producto.getIdProducto());

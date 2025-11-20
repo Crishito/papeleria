@@ -20,7 +20,7 @@ public class ProductoServiceImpl implements ProductoService {
 
     @Override
     public List<Producto> listar() {
-        // 1. EL TRY-WITH-RESOURCES: Esto es clave.
+
         // Abre la conexión al entrar y la CIERRA AUTOMÁTICAMENTE al salir del bloque.
         try (Connection conn = Conexion.getConnection()) {
 

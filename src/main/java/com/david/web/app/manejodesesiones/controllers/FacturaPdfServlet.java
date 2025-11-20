@@ -44,7 +44,7 @@ public class FacturaPdfServlet extends HttpServlet {
             PdfWriter.getInstance(document, resp.getOutputStream());
             document.open();
 
-            // --- TÍTULO Y DATOS CLIENTE ---
+            //  TÍTULO Y DATOS CLIENTE
             Font fontTitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18);
             Font fontBold = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12);
 
@@ -53,7 +53,7 @@ public class FacturaPdfServlet extends HttpServlet {
             document.add(new Paragraph("Fecha: " + java.time.LocalDate.now())); // Agregué la fecha actual
             document.add(new Paragraph(" ")); // Espacio en blanco
 
-            // --- TABLA DE PRODUCTOS ---
+            // TABLA DE PRODUCTOS
             PdfPTable tablaItems = new PdfPTable(4);
             tablaItems.setWidthPercentage(100);
             // Ajustamos anchos relativos de columnas (Nombre más ancho)
@@ -68,10 +68,7 @@ public class FacturaPdfServlet extends HttpServlet {
             // Cuerpo de la tabla
             for (ItemCarro item : carro.getItems()) {
                 tablaItems.addCell(item.getProducto().getNombre());
-
-                // CORRECCIÓN: Usamos getPrecioVenta()
                 tablaItems.addCell("$" + String.format("%.2f", item.getProducto().getPrecioVenta()));
-
                 // Centramos la cantidad
                 PdfPCell celdaCantidad = new PdfPCell(new Phrase(String.valueOf(item.getCantidad())));
                 celdaCantidad.setHorizontalAlignment(Element.ALIGN_CENTER);
@@ -82,22 +79,18 @@ public class FacturaPdfServlet extends HttpServlet {
 
             document.add(tablaItems);
 
-            // --- TABLA DE TOTALES ---
+            // TABLA DE TOTALES
             document.add(new Paragraph(" ")); // Espacio
-
             PdfPTable tablaTotales = new PdfPTable(2);
-            tablaTotales.setWidthPercentage(40); // Más pequeña
+            tablaTotales.setWidthPercentage(40);
             tablaTotales.setHorizontalAlignment(Element.ALIGN_RIGHT); // Alineada a la derecha
 
             // Subtotal
             tablaTotales.addCell("Subtotal:");
-            tablaTotales.addCell("$" + String.format("%.2f", carro.getSubtotal())); // Asegúrate que DetalleCarro tenga getSubtotal()
+            tablaTotales.addCell("$" + String.format("%.2f", carro.getSubtotal()));
 
-            // IVA (Asumiendo cálculo en Java o en el objeto carro)
-            // Si tu objeto 'carro' no tiene getIva(), calcúlalo aquí: carro.getTotal() * 0.15
+            // IVA
             tablaTotales.addCell("IVA (15%):");
-            // Ajusta esta línea según cómo tengas tu clase DetalleCarro
-            // Si no tienes getIva(), usa: carro.getTotal() - carro.getSubtotal()
             tablaTotales.addCell("$" + String.format("%.2f", carro.getTotal() * 0.15));
 
             // Total Final

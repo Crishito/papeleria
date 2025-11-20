@@ -14,7 +14,7 @@ public class Producto {
     public Producto() {
     }
 
-    // 3. Constructor para CREAR (sin ID)
+    // 3. Constructor para CREAR
     public Producto(String nombre, int stock, Categoria categoria, String descripcion, Double precioVenta) {
         this.nombre = nombre;
         this.stock = stock;
@@ -23,7 +23,7 @@ public class Producto {
         this.precioVenta = precioVenta;
     }
 
-    // 4. Constructor COMPLETO (con ID, para cuando lees de la BD)
+    // 4. Constructor COMPLETO
     public Producto(int idProducto, String nombre, int stock, Categoria categoria, String descripcion, Double precioVenta,  int condicion) {
         this.idProducto = idProducto;
         this.nombre = nombre;
@@ -34,7 +34,7 @@ public class Producto {
         this.condicion = condicion;
     }
 
-    // 5. Getters y Setters (Actualizados)
+    // 5. Getters y Setters (
 
     public int getIdProducto() {
         return idProducto;

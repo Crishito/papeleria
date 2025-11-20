@@ -43,10 +43,8 @@ public class LoginServlet extends HttpServlet {
                 // Añadido para que Bootstrap funcione bien en móviles
                 out.println("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">");
                 out.println("<title>Hola " + usernameOptional.get() + "</title>");
-
-                // --- INICIO: BOOTSTRAP CSS ---
                 out.println("<link href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css\" rel=\"stylesheet\" integrity=\"sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH\" crossorigin=\"anonymous\">");
-                // --- FIN: BOOTSTRAP CSS ---
+
 
                 out.println("</head>");
                 out.println("<body>");
@@ -57,20 +55,15 @@ public class LoginServlet extends HttpServlet {
                 // Un saludo  usando una "alerta" de Bootstrap
                 out.println("<div class=\"alert alert-success\" role=\"alert\">");
                 out.println("<h1 class=\"alert-heading\">Hola " + usernameOptional.get() + "!</h1>");
-                // Corregí el espacio que faltaba entre la variable y "veces"
                 out.println("<p>Has iniciado sesión <strong>" + contadorStr + "</strong> veces.</p>");
                 out.println("</div>");
-
                 out.println("<hr>"); // Una línea divisoria
-
-                // Estilizando los enlaces como botones
                 out.println("<p>");
-                // Usamos req.getContextPath() para que los enlaces siempre funcionen
+                //req.getContextPath() para  los enlaces
                 out.println("<a href=\"" + req.getContextPath() + "/index.html\" class=\"btn btn-primary\">Ir a Home</a>");
                 out.println("<a href=\"" + req.getContextPath() + "/logout\" class=\"btn btn-danger ms-2\">Cerrar Sesión</a>"); // ms-2 = margen izquierdo
                 out.println("</p>");
-
-                out.println("</div>"); // Cierre del .container
+                out.println("</div>");
 
                 out.println("<script src=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js\" integrity=\"sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz\" crossorigin=\"anonymous\"></script>");
 
