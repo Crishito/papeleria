@@ -1,9 +1,11 @@
 package com.david.web.app.manejodesesiones.controllers;
-import com.david.web.app.manejodesesiones.models.ItemCarro;
+
 import com.david.web.app.manejodesesiones.models.DetalleCarro;
+import com.david.web.app.manejodesesiones.models.ItemCarro;
 import com.david.web.app.manejodesesiones.services.LoginService;
 import com.david.web.app.manejodesesiones.services.LoginServiceImpl;
 import com.lowagie.text.*;
+import com.lowagie.text.pdf.PdfPCell; // Importante para alinear celdas
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import jakarta.servlet.ServletException;
@@ -15,73 +17,101 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 import java.util.Optional;
+
 @WebServlet("/factura-pdf")
-public class FacturaPdfServlet  extends HttpServlet {
+public class FacturaPdfServlet extends HttpServlet {
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+
+        // 1. Validación de Sesión y Carrito
         LoginService auth = new LoginServiceImpl();
         Optional<String> usernameOptional = auth.getUsername(req);
-
         HttpSession session = req.getSession();
         DetalleCarro carro = (DetalleCarro) session.getAttribute("carro");
 
-        if(usernameOptional.isEmpty()||carro==null||carro.getItems().isEmpty()) {
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST,"NO se puede generar factura, no tiene una sesion o el carro esta vacio");
+        if (usernameOptional.isEmpty() || carro == null || carro.getItems().isEmpty()) {
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "No se puede generar factura: carrito vacío o sin sesión.");
             return;
         }
+
+        // 2. Configuración de Cabeceras HTTP
         resp.setContentType("application/pdf");
         resp.setHeader("Content-disposition", "attachment; filename=factura_compra.pdf");
 
-        // 4. Crear el Documento
-        // Usamos resp.getOutputStream() para escribir el PDF directo a la respuesta
+        // 3. Generación del PDF
         try (Document document = new Document()) {
             PdfWriter.getInstance(document, resp.getOutputStream());
             document.open();
 
-            // 5. Añadir Título y Cliente
+            // --- TÍTULO Y DATOS CLIENTE ---
             Font fontTitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18);
             Font fontBold = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12);
 
             document.add(new Paragraph("Factura de Compra", fontTitulo));
             document.add(new Paragraph("Cliente: " + usernameOptional.get()));
-            document.add(new Paragraph(" ")); // Un espacio
+            document.add(new Paragraph("Fecha: " + java.time.LocalDate.now())); // Agregué la fecha actual
+            document.add(new Paragraph(" ")); // Espacio en blanco
 
-            // 6. Añadir Tabla de Productos
-            PdfPTable tablaItems = new PdfPTable(4); // 4 Columnas
+            // --- TABLA DE PRODUCTOS ---
+            PdfPTable tablaItems = new PdfPTable(4);
             tablaItems.setWidthPercentage(100);
+            // Ajustamos anchos relativos de columnas (Nombre más ancho)
+            tablaItems.setWidths(new float[] { 3.5f, 1f, 1f, 1f });
 
-            // Cabeceras de la tabla
-            tablaItems.addCell("Producto");
-            tablaItems.addCell("Precio Unit.");
-            tablaItems.addCell("Cantidad");
-            tablaItems.addCell("Subtotal Item");
+            // Cabeceras
+            tablaItems.addCell(new Phrase("Producto", fontBold));
+            tablaItems.addCell(new Phrase("Precio U.", fontBold));
+            tablaItems.addCell(new Phrase("Cant.", fontBold));
+            tablaItems.addCell(new Phrase("Total", fontBold));
 
-            // Llenar con los items del carro
+            // Cuerpo de la tabla
             for (ItemCarro item : carro.getItems()) {
                 tablaItems.addCell(item.getProducto().getNombre());
-                tablaItems.addCell("$" + String.format("%.2f", item.getProducto().getPrecio()));
-                tablaItems.addCell(String.valueOf(item.getCantidad()));
-                tablaItems.addCell("$" + String.format("%.2f", item.getSubtotal()));
+
+                // CORRECCIÓN: Usamos getPrecioVenta()
+                tablaItems.addCell("$" + String.format("%.2f", item.getProducto().getPrecioVenta()));
+
+                // Centramos la cantidad
+                PdfPCell celdaCantidad = new PdfPCell(new Phrase(String.valueOf(item.getCantidad())));
+                celdaCantidad.setHorizontalAlignment(Element.ALIGN_CENTER);
+                tablaItems.addCell(celdaCantidad);
+
+                tablaItems.addCell("$" + String.format("%.2f", item.getSubtotal())); // Asumo que en ItemCarro tu metodo de total es getImporte() o getSubtotal()
             }
 
-            document.add(tablaItems); // Añadimos la tabla de items al documento
+            document.add(tablaItems);
 
-            // 7. Añadir Tabla de Totales (Subtotal, IVA, Total)
+            // --- TABLA DE TOTALES ---
+            document.add(new Paragraph(" ")); // Espacio
+
             PdfPTable tablaTotales = new PdfPTable(2);
-            tablaTotales.setWidthPercentage(50);
-            tablaTotales.setHorizontalAlignment(Element.ALIGN_RIGHT);
-            tablaTotales.addCell("Subtotal:");
-            tablaTotales.addCell("$" + String.format("%.2f", carro.getSubtotal()));
-            tablaTotales.addCell("IVA (15%):");
-            tablaTotales.addCell("$" + String.format("%.2f", carro.getIva()));
-            tablaTotales.addCell(new Phrase("Total:", fontBold));
-            tablaTotales.addCell(new Phrase("$" + String.format("%.2f", carro.getTotal()), fontBold));
+            tablaTotales.setWidthPercentage(40); // Más pequeña
+            tablaTotales.setHorizontalAlignment(Element.ALIGN_RIGHT); // Alineada a la derecha
 
-            document.add(new Paragraph(" ")); // Un espacio
-            document.add(tablaTotales); // Añadimos la tabla de totales
+            // Subtotal
+            tablaTotales.addCell("Subtotal:");
+            tablaTotales.addCell("$" + String.format("%.2f", carro.getSubtotal())); // Asegúrate que DetalleCarro tenga getSubtotal()
+
+            // IVA (Asumiendo cálculo en Java o en el objeto carro)
+            // Si tu objeto 'carro' no tiene getIva(), calcúlalo aquí: carro.getTotal() * 0.15
+            tablaTotales.addCell("IVA (15%):");
+            // Ajusta esta línea según cómo tengas tu clase DetalleCarro
+            // Si no tienes getIva(), usa: carro.getTotal() - carro.getSubtotal()
+            tablaTotales.addCell("$" + String.format("%.2f", carro.getTotal() * 0.15));
+
+            // Total Final
+            PdfPCell celdaTotalLabel = new PdfPCell(new Phrase("TOTAL:", fontBold));
+            celdaTotalLabel.setBorderWidthTop(2f); // Borde más grueso arriba
+            tablaTotales.addCell(celdaTotalLabel);
+
+            PdfPCell celdaTotalValue = new PdfPCell(new Phrase("$" + String.format("%.2f", carro.getTotal()), fontBold));
+            celdaTotalValue.setBorderWidthTop(2f);
+            tablaTotales.addCell(celdaTotalValue);
+
+            document.add(tablaTotales);
 
         } catch (DocumentException e) {
-            // Manejo de error si el PDF falla
             throw new IOException(e.getMessage());
         }
     }

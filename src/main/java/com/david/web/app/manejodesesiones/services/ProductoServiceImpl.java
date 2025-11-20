@@ -1,25 +1,54 @@
 package com.david.web.app.manejodesesiones.services;
 
 import com.david.web.app.manejodesesiones.models.Producto;
+import com.david.web.app.manejodesesiones.repositorio.ProductoRepositoryJdbcImpl;
+import com.david.web.app.manejodesesiones.repositorio.Repository;
+import com.david.web.app.manejodesesiones.util.Conexion; // Usamos tu clase Conexion
 
-import java.util.ArrayList;
-import java.util.Arrays;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
-public class ProductoServiceImpl implements com.david.web.app.manejodesesiones.services.ProductoService {
-    //sobre escribo el metodo listar de mi clase productoservice
+public class ProductoServiceImpl implements ProductoService {
+    private Repository<Producto> repository;
+
+    public ProductoServiceImpl(Connection connection) {
+        this.repository = new ProductoRepositoryJdbcImpl(connection);
+    }
+
+
     @Override
     public List<Producto> listar() {
-        return Arrays.asList(new Producto(1L, "laptop", "computacion", 250.25)
-                , new Producto(2L, "macbook", "computacion", 250.25)
-                , new Producto(3L, "cama", "dormitorio", 350.01));
+        // 1. EL TRY-WITH-RESOURCES: Esto es clave.
+        // Abre la conexión al entrar y la CIERRA AUTOMÁTICAMENTE al salir del bloque.
+        try (Connection conn = Conexion.getConnection()) {
+
+            // 2. Instanciamos el DAO pasándole la conexión activa
+            Repository<Producto> repository = new ProductoRepositoryJdbcImpl(conn);
+
+            // 3. Ejecutamos la consulta
+            return repository.listar();
+
+        } catch (SQLException e) {
+            // Si hay error, lanzamos una excepción de tiempo de ejecución para que el Servlet se entere
+            throw new ServiceJdbcException(e.getMessage(), e.getCause());
+        }
     }
 
     @Override
-    public Optional<Producto> porId(Long id){
-        return listar().stream().filter(p->p.getIdProducto().equals(id)).findAny();
+    public Optional<Producto> porId(Long id) {
+        try (Connection conn = Conexion.getConnection()) {
 
+            Repository<Producto> repository = new ProductoRepositoryJdbcImpl(conn);
+
+            // 4. Usamos Optional.ofNullable
+            // El repositorio devuelve 'null' si no encuentra el producto.
+            // Esto lo convierte en un 'Optional.empty()' seguro para evitar errores.
+            return Optional.ofNullable(repository.porId(id));
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al buscar el producto por ID: " + id, e);
+        }
     }
-
 }

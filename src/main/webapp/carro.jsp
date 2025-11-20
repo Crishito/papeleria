@@ -1,94 +1,105 @@
-<%--
-  Created by IntelliJ IDEA.
-  User: david
-  Date: 13/11/2025
-  Time: 19:04
-  To change this template use File | Settings | File Templates.
---%>
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
-<%-- [cite: 905] (Importamos las clases que vamos a usar) --%>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ page import="com.david.web.app.manejodesesiones.models.DetalleCarro" %>
 <%@ page import="com.david.web.app.manejodesesiones.models.ItemCarro" %>
-<%@ page import="com.david.web.app.manejodesesiones.models.Producto" %>
-
+<%@ page import="java.util.List" %>
 
 <%
-    DetalleCarro detalleCarro = (DetalleCarro) session.getAttribute("carro");
+    // RECUPERAMOS EL CARRO DE LA SESIÓN
+    DetalleCarro carro = (DetalleCarro) session.getAttribute("carro");
+
+    // Verificamos si existe o tiene items
+    boolean hayProductos = (carro != null && carro.getItems() != null && !carro.getItems().isEmpty());
 %>
 
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Carro de Compras</title>
-    <%-- ( Bootstrap) --%>
+    <title>Tu Carrito de Compras</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
+
 <div class="container mt-5">
-    <h1>Carro de Compras</h1>
 
-    <%-- getItems() --%>
-    <% if (detalleCarro == null || detalleCarro.getItems().isEmpty()) { %>
-
-    <div class="alert alert-warning">
-        Lo sentimos, no hay productos en el carro de compras!
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-cart3"></i> Carrito de Compras</h1>
+        <a href="<%= request.getContextPath() %>/productos" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> Seguir Comprando
+        </a>
     </div>
 
+    <% if (hayProductos) { %>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Producto</th>
+                    <th>Precio Unit.</th>
+                    <th class="text-center">Cantidad</th>
+                    <th class="text-end">Total Item</th>
+                </tr>
+                </thead>
+                <tbody>
+                <% for (ItemCarro item : carro.getItems()) { %>
+                <tr>
+                    <td>
+                        <strong><%= item.getProducto().getNombre() %></strong><br>
+                        <small class="text-muted"><%= item.getProducto().getCategoria() != null ? item.getProducto().getCategoria().getNombre() : "" %></small>
+                    </td>
+                    <td>$ <%= String.format("%.2f", item.getProducto().getPrecioVenta()) %></td>
+                    <td class="text-center"><span class="badge bg-light text-dark border"><%= item.getCantidad() %></span></td>
+                    <td class="text-end fw-bold">$ <%= String.format("%.2f", item.getSubtotal()) %></td>
+                </tr>
+                <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-5 offset-md-7">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <strong>$ <%= String.format("%.2f", carro.getSubtotal()) %></strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>IVA (15%):</span>
+                        <strong>$ <%= String.format("%.2f", carro.getIva()) %></strong>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fs-4 fw-bold text-success">
+                        <span>Total a Pagar:</span>
+                        <span>$ <%= String.format("%.2f", carro.getTotal()) %></span>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-3">
+                        <a href="<%= request.getContextPath() %>/factura-pdf" class="btn btn-success btn-lg">
+                            <i class="bi bi-receipt"></i> Generar Factura y Pagar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <% } else { %>
 
-    <table class="table table-striped table-hover">
-        <thead class="table-dark">
-        <tr>
-            <th>Id Producto</th>
-            <th>Nombre</th>
-            <th>Precio</th>
-            <th>Cantidad</th>
-            <th>Subtotal</th>
-        </tr>
-        </thead>
-        <tbody>
-        <%--  getItems() --%>
-        <% for (ItemCarro item: detalleCarro.getItems()) { %>
-        <tr>
-            <td><%= item.getProducto().getIdProducto() %></td>
-            <td><%= item.getProducto().getNombre() %></td>
-            <td><%= item.getProducto().getPrecio() %></td>
-            <td><%= item.getCantidad() %></td>
-            <td><%= item.getSubtotal() %></td>
-        </tr>
-        <% } %>
-        </tbody>
-        <tfoot>
-        <tr>
-            <td colspan="4" style="text-align: right;"><strong>Subtotal:</strong></td>
-            <%-- Usamos el nuevo método getSubtotal() --%>
-            <td><strong><%= String.format("%.2f", detalleCarro.getSubtotal()) %></strong></td>
-        </tr>
-        <tr>
-            <td colspan="4" style="text-align: right;"><strong>IVA (15%):</strong></td>
-            <%-- Usamos el nuevo método getIva() --%>
-            <td><strong><%= String.format("%.2f", detalleCarro.getIva()) %></strong></td>
-        </tr>
-        <tr class="table-dark">
-            <td colspan="4" style="text-align: right;"><strong>Total:</strong></td>
-            <%-- Usamos el nuevo método getTotal() --%>
-            <td><strong><%= String.format("%.2f", detalleCarro.getTotal()) %></strong></td>
-        </tr>
-        </tfoot>
-    </table>
+    <div class="alert alert-warning text-center p-5">
+        <i class="bi bi-cart-x display-1"></i>
+        <h2 class="mt-3">Tu carrito está vacío</h2>
+        <p class="lead">¡Agrega algunos productos interesantes!</p>
+        <a href="<%= request.getContextPath() %>/productos" class="btn btn-primary mt-2">Ir a la Tienda</a>
+    </div>
+
     <% } %>
 
-    <hr>
-
-    <p>
-        <%--  --%>
-        <a href="<%=request.getContextPath()%>/producto.html" class="btn btn-primary">Seguir Comprando</a>
-        <a href="<%=request.getContextPath()%>/index.html" class="btn btn-secondary ms-2">Volver al Inicio</a>
-            <a href="<%=request.getContextPath()%>/factura-pdf" class="btn btn-danger ms-2">Descargar Factura</a>
-    </p>
-
 </div>
+
 </body>
 </html>

@@ -1,8 +1,10 @@
 package com.david.web.app.manejodesesiones.filter;
 
+import com.david.web.app.manejodesesiones.services.ServiceJdbcException;
 import com.david.web.app.manejodesesiones.util.Conexion;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.sql.Connection;
@@ -35,8 +37,10 @@ public class ConexionFilter implements Filter {
                 request.setAttribute("conn", connection);
                 chain.doFilter(request, response);
                 connection.commit();
-            }catch(SQLException e){
+            }catch(SQLException |ServiceJdbcException e){
                 connection.rollback();
+                ((HttpServletResponse) response).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, e.getMessage());
+                e.printStackTrace();
             }
         }catch(SQLException e){
             throw new RuntimeException(e);

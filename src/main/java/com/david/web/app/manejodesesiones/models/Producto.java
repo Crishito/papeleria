@@ -1,41 +1,47 @@
 package com.david.web.app.manejodesesiones.models;
-import java.io.IOException;
-/*
- * creamos la clase producto (JB)
- * */
 
 public class Producto {
-    //declaramos las variables de mi objeto producto
-    private Long idProducto;
+
+    private int idProducto;
     private String nombre;
-    private String categoria;
-    private Double precio;
-    /*
-     * creamos el constructor vacio - que nos permite ejecutar nuestra clase producto
-     * */
+    private int stock;
+    private Categoria categoria;
+    private String descripcion;
+    private Double precioVenta;
+    private int condicion;
+
+    // 2. Constructor Vacío
     public Producto() {
-
     }
-    /*
-     * sobre carga de constructors
-     * constructor que inicialice todos los parametros.
-     * */
-    public Producto(Long idProducto, String nombre, String categoria, Double precio) {
 
+    // 3. Constructor para CREAR (sin ID)
+    public Producto(String nombre, int stock, Categoria categoria, String descripcion, Double precioVenta) {
+        this.nombre = nombre;
+        this.stock = stock;
+        this.categoria = categoria;
+        this.descripcion = descripcion;
+        this.precioVenta = precioVenta;
+    }
+
+    // 4. Constructor COMPLETO (con ID, para cuando lees de la BD)
+    public Producto(int idProducto, String nombre, int stock, Categoria categoria, String descripcion, Double precioVenta,  int condicion) {
         this.idProducto = idProducto;
         this.nombre = nombre;
+        this.stock = stock;
         this.categoria = categoria;
-        this.precio = precio;
+        this.descripcion = descripcion;
+        this.precioVenta = precioVenta;
+        this.condicion = condicion;
+    }
 
-    }
-    /*
-     * meotods getter and setter
-     */
-    public void setIdProducto(Long idProducto) {
-        this.idProducto = idProducto;
-    }
-    public Long getIdProducto() {
+    // 5. Getters y Setters (Actualizados)
+
+    public int getIdProducto() {
         return idProducto;
+    }
+
+    public void setIdProducto(int idProducto) {
+        this.idProducto = idProducto;
     }
 
     public String getNombre() {
@@ -46,19 +52,43 @@ public class Producto {
         this.nombre = nombre;
     }
 
-    public String getCategoria() {
+    public int getStock() {
+        return stock;
+    }
+
+    public void setStock(int stock) {
+        this.stock = stock;
+    }
+
+    public Categoria getCategoria() {
         return categoria;
     }
 
-    public void setCategoria(String categoria) {
+    public void setCategoria(Categoria categoria) {
         this.categoria = categoria;
     }
 
-    public Double getPrecio() {
-        return precio;
+    public String getDescripcion() {
+        return descripcion;
     }
 
-    public void setPrecio(Double precio) {
-        this.precio = precio;
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public Double getPrecioVenta() {
+        return precioVenta;
+    }
+
+    public void setPrecioVenta(Double precioVenta) {
+        this.precioVenta = precioVenta;
+    }
+
+    public int getCondicion() {
+        return condicion;
+    }
+
+    public void setCondicion(int condicion) {
+        this.condicion = condicion;
     }
 }
