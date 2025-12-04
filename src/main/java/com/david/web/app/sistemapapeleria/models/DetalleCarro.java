@@ -54,7 +54,6 @@ public class DetalleCarro {
         }
     }
 
-    // Método para eliminar un producto directamente (Botón de basura)
     public void eliminarItem(Long idProducto) {
         items.removeIf(i -> i.getProducto().getIdProducto() == idProducto);
     }

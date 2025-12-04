@@ -10,5 +10,7 @@ public interface ProductoService {
     Optional<Producto> porId(Long id);
     List<Producto> buscar(String nombre);
     List<Producto> listarBajoStock();
+    void activar(Long id);
+    void desactivar(Long id);
 }
 

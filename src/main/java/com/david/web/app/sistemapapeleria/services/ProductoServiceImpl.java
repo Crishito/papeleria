@@ -61,4 +61,22 @@ public class ProductoServiceImpl implements ProductoService {
             throw new ServiceJdbcException(e.getMessage(), e.getCause());
         }
     }
+
+    @Override
+    public void activar(Long id) {
+        try{
+            repository.activar(id);
+        } catch (SQLException e) {
+            throw new ServiceJdbcException(e.getMessage(), e.getCause());
+        }
+    }
+
+    @Override
+    public void desactivar(Long id) {
+        try{
+            repository.desactivar(id);
+        } catch (SQLException e) {
+            throw new ServiceJdbcException(e.getMessage(), e.getCause());
+        }
+    }
 }

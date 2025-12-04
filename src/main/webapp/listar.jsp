@@ -31,7 +31,7 @@
 %>
 
 <!DOCTYPE html>
-<html lang="es">
+<html> lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -141,7 +141,9 @@
 
   <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
 
-    <% for (Producto p : productos) { %>
+    <% for (Producto p : productos) {
+      if (isAdmin || p.getCondicion() ==1){
+    %>
     <div class="col">
       <div class="card h-100 shadow-sm">
 
@@ -187,12 +189,32 @@
                  class="btn btn-outline-warning btn-sm w-50 fw-bold">
                 <i class="bi bi-pencil"></i> Editar
               </a>
+              <% if (p.getCondicion() == 1) { %>
+              <a href="<%= request.getContextPath() %>/productos/cambiar-estado?id=<%= p.getIdProducto() %>&accion=desactivar"
+                 class="btn btn-outline-secondary btn-sm flex-fill"
+                 title="Desactivar (Ocultar del catálogo)">
+                <i class="bi bi-eye-slash"></i>
+              </a>
+              <% } else { %>
+
+              <a href="<%= request.getContextPath() %>/productos/cambiar-estado?id=<%= p.getIdProducto() %>&accion=activar"
+                 class="btn btn-outline-success btn-sm w-50 fw-bold"
+                 title="Reactivar">
+                <i class="bi bi-eye"></i>
+              </a>
+
+              <% } %>
               <a href="<%= request.getContextPath() %>/productos/eliminar?id=<%= p.getIdProducto() %>"
                  class="btn btn-outline-danger btn-sm w-50 fw-bold"
                  onclick="return confirm('¿Estás seguro de eliminar este producto?')">
                 <i class="bi bi-trash"></i>
               </a>
             </div>
+            <% if (p.getCondicion() == 0) { %>
+            <div class="text-center mt-1">
+              <span class="badge bg-secondary text-white w-100" style="font-size: 0.7rem;">INACTIVO (No visible al público)</span>
+            </div>
+            <% } %>
             <% } else { %>
             <% if (isLoggedIn) { %>
             <% if (p.getStock() > 0) { %>
@@ -213,7 +235,7 @@
         </div>
       </div>
     </div>
-    <% } %>
+    <% }} %>
 
   </div>
 
