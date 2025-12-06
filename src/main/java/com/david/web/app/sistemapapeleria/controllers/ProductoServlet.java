@@ -21,7 +21,7 @@ public class ProductoServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
-        // conexion que el filtro puse en el req
+        //4 conexion que el filtro puse en el req
         Connection conn = (Connection) req.getAttribute ("conn");
         ProductoService service = new ProductoServiceImpl(conn);
         List<Producto> productos;
